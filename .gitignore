@@ -80,6 +80,7 @@ tensorboard/
 
 # Agent execution traces
 strix_runs/
+strix_storage/
 agent_runs/
 
 # Misc
