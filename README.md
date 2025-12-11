@@ -82,6 +82,87 @@ strix --target ./app-directory
 > [!NOTE]
 > First run automatically pulls the sandbox Docker image. Results are saved to `strix_runs/<run-name>`
 
+## ☁️ Strix Cloud Backend
+
+The Strix Cloud backend (`strix/cloud`) is a FastAPI-based SaaS service for hosting the Strix penetration testing platform. It provides multi-tenant support, user/organization management, and scan orchestration.
+
+### Cloud Backend Features
+
+- **Multi-tenant Architecture** - Isolated organizations with their own projects, targets, and scans
+- **User Management** - Role-based access control (owner, admin, member)
+- **Database Persistence** - SQLModel + SQLAlchemy with async support
+- **API Tokens** - Secure programmatic access
+- **Provider Credentials** - Encrypted storage of LLM and provider keys
+- **Scan Management** - Project-based organization of security scans
+- **Health Checks** - `/health` and `/ready` endpoints for monitoring
+
+### Running the Cloud Backend
+
+```bash
+# Install dependencies
+make dev-install
+
+# Initialize the database
+make db-upgrade
+
+# Start the API server
+make server
+```
+
+The API will be available at `http://localhost:8000`
+
+### Environment Variables
+
+```bash
+# Database (defaults to SQLite)
+DATABASE_URL=sqlite:///./strix_cloud.db
+# DATABASE_URL=postgresql+asyncpg://user:password@localhost/strix_cloud
+
+# Redis (for caching/sessions)
+REDIS_URL=redis://localhost:6379/0
+
+# Security
+SECRET_KEY=your-secret-key-here
+DEBUG=false
+
+# Storage
+STORAGE_ROOT=./storage
+
+# LLM Defaults
+DEFAULT_LLM_PROVIDER=openai
+DEFAULT_LLM_MODEL=gpt-4
+```
+
+### Database Schema
+
+The Cloud backend includes the following tables:
+- `users` - User accounts with authentication
+- `organizations` - Team/company management
+- `memberships` - User-organization relationships
+- `projects` - Organization projects
+- `targets` - Scan targets (repos, URLs, IPs, local code)
+- `scan_runs` - Batch scan operations
+- `scan_targets` - Individual target scans within a run
+- `scan_events` - Events logged during scans
+- `vulnerabilities` - Security findings
+- `api_tokens` - User API tokens for programmatic access
+- `provider_credentials` - Encrypted provider credentials
+
+### Database Migrations
+
+```bash
+# Create a new migration
+make db-migrate MESSAGE="describe your changes"
+
+# Apply pending migrations
+make db-upgrade
+
+# Revert the last migration
+make db-downgrade
+```
+
+---
+
 ## ☁️ Run Strix in Cloud
 
 Want to skip the local setup, API keys, and unpredictable LLM costs? Run the hosted cloud version of Strix at **[app.usestrix.com](https://app.usestrix.com)**.
